@@ -86,26 +86,29 @@
                         <Border Grid.Row="1" Background="{StaticResource SoftBrush}" BorderBrush="{StaticResource LineBrush}"
                                 BorderThickness="0,1" Padding="14,7">
                             <StackPanel Spacing="4">
-                                <Grid ColumnDefinitions="*,Auto">
+                                <WrapPanel ItemSpacing="16" LineSpacing="4">
                                     <WrapPanel ItemSpacing="10" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding SelectedCountText}" Classes="caption" VerticalAlignment="Center" />
                                         <CheckBox Content="{Binding ExcludeMutualText}" IsChecked="{Binding ExcludeMutual}"
                                                   VerticalAlignment="Center"
-                                                  ToolTip.Tip="勾选后列表隐藏已互粉的 UP，且「全选」「前 33 个」都不会选中他们" />
+                                                  ToolTip.Tip="隐藏已互粉的 UP，批量勾选时也会跳过他们" />
                                         <CheckBox Content="{Binding ExcludeAltText}" IsChecked="{Binding ExcludeAlts}"
                                                   VerticalAlignment="Center"
-                                                  ToolTip.Tip="勾选后列表隐藏分身名单中的 UP（settings.json → ExcludedMids），且「全选」「前 33 个」都不会选中他们" />
+                                                  ToolTip.Tip="隐藏分身名单中的 UP（settings.json → ExcludedMids），批量勾选时也会跳过他们" />
                                     </WrapPanel>
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5">
-                                        <Button Content="前 33 个" Command="{Binding SelectFirst33Command}"
-                                                ToolTip.Tip="勾选当前列表最前面的 33 个 UP 主" />
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <TextBox Width="64" Text="{Binding FirstCountText, Mode=TwoWay}"
+                                                 AutomationProperties.Name="勾选数量" ToolTip.Tip="输入要勾选的数量" />
+                                        <Button Content="勾选前 N 个" Command="{Binding SelectFirstCommand}"
+                                                ToolTip.Tip="按当前排序，从筛选后的列表开头勾选指定数量的 UP 主" />
                                         <Button Content="全选" Command="{Binding SelectAllCommand}"
                                                 ToolTip.Tip="勾选全部关注，包含搜索结果以外的 UP 主，并跳过已排除的 UP 主" />
                                         <Button Content="取消全选" Command="{Binding DeselectAllCommand}" />
-                                        <Button Name="OpenSelection" Content="打开浏览器" Command="{Binding OpenSelectedInBrowserCommand}" />
+                                        <Button Name="OpenSelection" Content="打开浏览器" Command="{Binding OpenSelectedInBrowserCommand}"
+                                                ToolTip.Tip="每秒打开一个已勾选的 UP 空间" />
                                         <Button Name="RemoveSelection" Content="取消关注" Command="{Binding RequestUnfollowCommand}" Classes="danger" />
                                     </StackPanel>
-                                </Grid>
+                                </WrapPanel>
                                 <WrapPanel ItemSpacing="8" LineSpacing="4">
                                     <CheckBox Content="{Binding ExcludeFollowedRangeText}" IsChecked="{Binding ExcludeFollowedRange}"
                                               IsEnabled="{Binding CanToggleRange}" VerticalAlignment="Center"

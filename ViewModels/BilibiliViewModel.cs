@@ -37,6 +37,9 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
     public partial int SelectedCount { get; set; }
 
     [ObservableProperty]
+    public partial string FirstCountText { get; set; } = "33";
+
+    [ObservableProperty]
     public partial bool IsBusy { get; set; }
 
     [ObservableProperty]
@@ -484,17 +487,18 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
 
     /// <summary>勾选当前列表（含搜索排序）前 N 个 UP。</summary>
     [RelayCommand]
-    private void SelectFirst33()
+    private void SelectFirst()
     {
-        SelectFirstN(33);
-    }
+        if (!int.TryParse(FirstCountText, out var count) || count < 1)
+        {
+            StatusMessage = "请输入大于 0 的整数。";
+            return;
+        }
 
-    private void SelectFirstN(int n)
-    {
         foreach (var ch in Channels)
             ch.IsSelected = false;
 
-        var targets = FilteredChannels.Take(n).ToList();
+        var targets = FilteredChannels.Take(count).ToList();
         foreach (var ch in targets)
             ch.IsSelected = true;
 
@@ -519,11 +523,12 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
 
     /// <summary>在浏览器打开所有已勾选 UP 空间；全选时先跳确认。</summary>
     [RelayCommand]
-    private void OpenSelectedInBrowser()
+    private async Task OpenSelectedInBrowserAsync()
     {
-        var targets = Channels
-            .Where(c => c.IsSelected && !string.IsNullOrWhiteSpace(c.SpaceUrl))
-            .ToList();
+        if (IsBusy)
+            return;
+
+        var targets = SelectedBrowserTargets();
 
         if (targets.Count == 0)
         {
@@ -536,13 +541,12 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
         {
             ConfirmOpenBrowserMessage =
                 $"您已全选全部 {targets.Count} 个关注 UP。\n" +
-                "确定要在浏览器一次打开全部吗？\n" +
-                "可能会打开大量分页，浏览器可能短暂卡顿。";
+                $"将每秒打开一个，共需至少 {targets.Count} 秒。确定继续吗？";
             IsConfirmOpenBrowserVisible = true;
             return;
         }
 
-        ExecuteOpenInBrowser(targets);
+        await ExecuteOpenInBrowserAsync(targets, LaunchSpace);
     }
 
     [RelayCommand]
@@ -553,11 +557,12 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
     }
 
     [RelayCommand]
-    private void ConfirmOpenBrowser()
+    private async Task ConfirmOpenBrowserAsync()
     {
-        var targets = Channels
-            .Where(c => c.IsSelected && !string.IsNullOrWhiteSpace(c.SpaceUrl))
-            .ToList();
+        if (IsBusy)
+            return;
+
+        var targets = SelectedBrowserTargets();
 
         IsConfirmOpenBrowserVisible = false;
         ConfirmOpenBrowserMessage = string.Empty;
@@ -568,34 +573,47 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        ExecuteOpenInBrowser(targets);
+        await ExecuteOpenInBrowserAsync(targets, LaunchSpace);
     }
 
-    private void ExecuteOpenInBrowser(List<BilibiliFollowing> targets)
+    private List<BilibiliFollowing> SelectedBrowserTargets() =>
+        Channels.Where(c => c.IsSelected && !string.IsNullOrWhiteSpace(c.SpaceUrl))
+                .OrderBy(c => c.SortIndex).ToList();
+
+    private async Task ExecuteOpenInBrowserAsync(List<BilibiliFollowing> targets, Action<string> launch)
     {
         var opened = 0;
         var failed = 0;
-        foreach (var ch in targets)
+        IsBusy = true;
+        try
         {
-            try
+            foreach (var ch in targets)
             {
-                Process.Start(new ProcessStartInfo
+                StatusMessage = $"正在逐个打开（{opened + failed + 1}/{targets.Count}）：{ch.Name}";
+                await Task.Delay(TimeSpan.FromSeconds(1));
+                try
                 {
-                    FileName = ch.SpaceUrl,
-                    UseShellExecute = true,
-                });
-                opened++;
+                    launch(ch.SpaceUrl);
+                    opened++;
+                }
+                catch
+                {
+                    failed++;
+                }
             }
-            catch
-            {
-                failed++;
-            }
-        }
 
-        StatusMessage = failed == 0
-            ? $"已在浏览器打开 {opened} 个 UP 空间。"
-            : $"已打开 {opened} 个，失败 {failed} 个。";
+            StatusMessage = failed == 0
+                ? $"已在浏览器打开 {opened} 个 UP 空间。"
+                : $"已打开 {opened} 个，失败 {failed} 个。";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
     }
+
+    private static void LaunchSpace(string url) =>
+        Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true });
 
     [RelayCommand]
     private void RequestUnfollow()
@@ -760,11 +778,7 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
             return;
         try
         {
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = channel.SpaceUrl,
-                UseShellExecute = true,
-            });
+            LaunchSpace(channel.SpaceUrl);
         }
         catch (Exception ex)
         {

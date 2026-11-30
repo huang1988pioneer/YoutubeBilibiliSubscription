@@ -1,0 +1,31 @@
+name: Release Windows
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build and publish Windows single executable
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $project = 'YoutubeBilibiliSubscription.csproj'
+          $version = ([xml](Get-Content -Raw $project)).Project.PropertyGroup.Version
+          $tag = $env:GITHUB_REF_NAME
+          if ($tag -cne "v$version") { throw "Tag $tag does not match project version $version" }
+          dotnet publish $project -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $asset = "dist/YoutubeBilibiliSubscription-$tag-win-x64.exe"
+          Move-Item -LiteralPath dist/YoutubeBilibiliSubscription.exe -Destination $asset
+          gh release create $tag $asset --verify-tag --title "YoutubeBilibiliSubscription $tag" --generate-notes
