@@ -37,9 +37,6 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
     public partial int SelectedCount { get; set; }
 
     [ObservableProperty]
-    public partial string FirstCountText { get; set; } = "33";
-
-    [ObservableProperty]
     public partial bool IsBusy { get; set; }
 
     [ObservableProperty]
@@ -487,9 +484,9 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
 
     /// <summary>勾选当前列表（含搜索排序）前 N 个 UP。</summary>
     [RelayCommand]
-    private void SelectFirst()
+    private void SelectFirst(string? countText)
     {
-        if (!int.TryParse(FirstCountText, out var count) || count < 1)
+        if (!int.TryParse(countText, out var count) || count < 1)
         {
             StatusMessage = "请输入大于 0 的整数。";
             return;

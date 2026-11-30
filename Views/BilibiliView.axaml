@@ -97,9 +97,11 @@
                                                   ToolTip.Tip="隐藏分身名单中的 UP（settings.json → ExcludedMids），批量勾选时也会跳过他们" />
                                     </WrapPanel>
                                     <StackPanel Orientation="Horizontal" Spacing="5">
-                                        <TextBox Width="64" Text="{Binding FirstCountText, Mode=TwoWay}"
-                                                 AutomationProperties.Name="勾选数量" ToolTip.Tip="输入要勾选的数量" />
-                                        <Button Content="勾选前 N 个" Command="{Binding SelectFirstCommand}"
+                                        <NumericUpDown x:Name="FirstCount" Width="144" Value="33"
+                                                       Minimum="1" Maximum="2147483647" Increment="1" ParsingNumberStyle="Integer"
+                                                       ShowButtonSpinner="True" AutomationProperties.Name="勾选数量"
+                                                       ToolTip.Tip="输入勾选数量，或用上下箭头每次调整一个" />
+                                        <Button Content="勾选前 N 个" Command="{Binding SelectFirstCommand}" CommandParameter="{Binding #FirstCount.Text}"
                                                 ToolTip.Tip="按当前排序，从筛选后的列表开头勾选指定数量的 UP 主" />
                                         <Button Content="全选" Command="{Binding SelectAllCommand}"
                                                 ToolTip.Tip="勾选全部关注，包含搜索结果以外的 UP 主，并跳过已排除的 UP 主" />
