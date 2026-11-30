@@ -518,7 +518,7 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
     private bool IsAllSelected =>
         Channels.Count > 0 && SelectedCount == Channels.Count;
 
-    /// <summary>在浏览器打开所有已勾选 UP 空间；全选时先跳确认。</summary>
+    /// <summary>在浏览器打开所有已勾选 UP 的视频投稿页；全选时先跳确认。</summary>
     [RelayCommand]
     private async Task OpenSelectedInBrowserAsync()
     {
@@ -574,7 +574,7 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
     }
 
     private List<BilibiliFollowing> SelectedBrowserTargets() =>
-        Channels.Where(c => c.IsSelected && !string.IsNullOrWhiteSpace(c.SpaceUrl))
+        Channels.Where(c => c.IsSelected && !string.IsNullOrWhiteSpace(c.VideosUrl))
                 .OrderBy(c => c.SortIndex).ToList();
 
     private async Task ExecuteOpenInBrowserAsync(List<BilibiliFollowing> targets, Action<string> launch)
@@ -590,7 +590,7 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
                 await Task.Delay(TimeSpan.FromSeconds(1));
                 try
                 {
-                    launch(ch.SpaceUrl);
+                    launch(ch.VideosUrl);
                     opened++;
                 }
                 catch
@@ -600,7 +600,7 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
             }
 
             StatusMessage = failed == 0
-                ? $"已在浏览器打开 {opened} 个 UP 空间。"
+                ? $"已在浏览器打开 {opened} 个视频投稿页。"
                 : $"已打开 {opened} 个，失败 {failed} 个。";
         }
         finally
@@ -771,15 +771,15 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void OpenSpace(BilibiliFollowing? channel)
     {
-        if (channel is null || string.IsNullOrWhiteSpace(channel.SpaceUrl))
+        if (channel is null || string.IsNullOrWhiteSpace(channel.VideosUrl))
             return;
         try
         {
-            LaunchSpace(channel.SpaceUrl);
+            LaunchSpace(channel.VideosUrl);
         }
         catch (Exception ex)
         {
-            StatusMessage = $"无法开启空间：{ex.Message}";
+            StatusMessage = $"无法打开视频投稿页：{ex.Message}";
         }
     }
 

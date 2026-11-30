@@ -16,7 +16,7 @@ public partial class BilibiliFollowing : ObservableObject
 
     public string FaceUrl { get; set; } = string.Empty;
 
-    public string SpaceUrl => Mid > 0 ? $"https://space.bilibili.com/{Mid}" : string.Empty;
+    public string VideosUrl => Mid > 0 ? $"https://space.bilibili.com/{Mid}/upload/video" : string.Empty;
 
     public DateOnly? FollowedOn { get; init; }
 

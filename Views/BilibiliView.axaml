@@ -107,7 +107,7 @@
                                                 ToolTip.Tip="勾选全部关注，包含搜索结果以外的 UP 主，并跳过已排除的 UP 主" />
                                         <Button Content="取消全选" Command="{Binding DeselectAllCommand}" />
                                         <Button Name="OpenSelection" Content="打开浏览器" Command="{Binding OpenSelectedInBrowserCommand}"
-                                                ToolTip.Tip="每秒打开一个已勾选的 UP 空间" />
+                                                ToolTip.Tip="每秒打开一个已勾选 UP 的视频投稿页" />
                                         <Button Name="RemoveSelection" Content="取消关注" Command="{Binding RequestUnfollowCommand}" Classes="danger" />
                                     </StackPanel>
                                 </WrapPanel>
@@ -202,7 +202,7 @@
                                  Header="再次确认全部取消关注" Content="{Binding ConfirmSecondMessage}"
                                  ConfirmText="确定全部取消关注" CancelCommand="{Binding CancelConfirmUnfollowCommand}"
                                  ConfirmCommand="{Binding ConfirmUnfollowSecondCommand}" />
-        <views:ConfirmationPanel ReturnFocusTo="{Binding #OpenSelection}" IsVisible="{Binding IsConfirmOpenBrowserVisible}" Header="打开所有已选 UP 空间？"
+        <views:ConfirmationPanel ReturnFocusTo="{Binding #OpenSelection}" IsVisible="{Binding IsConfirmOpenBrowserVisible}" Header="打开所有已选 UP 的视频投稿页？"
                                  Content="{Binding ConfirmOpenBrowserMessage}" ConfirmText="确定全部打开"
                                  CancelCommand="{Binding CancelConfirmOpenBrowserCommand}" ConfirmCommand="{Binding ConfirmOpenBrowserCommand}" />
     </Grid>
