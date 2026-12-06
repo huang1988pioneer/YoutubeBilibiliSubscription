@@ -2,11 +2,11 @@
 """把 .app bundle 壓成 zip，並正確設定 UTF-8 檔名旗標與 Unix 權限。
 
 macOS 的 ditto / Info-ZIP 在檔名含中文時不會設定 zip 的 UTF-8 旗標（general
-purpose bit 11），導致 Windows / Linux 的解壓工具把「訂閱管理.app」顯示成亂碼。
+purpose bit 11），導致 Windows / Linux 的解壓工具把中文檔名顯示成亂碼。
 Python 的 zipfile 會自動設定該旗標，這裡再補上 external_attr 以保留執行權限，
 避免解壓後 .app 無法啟動。
 
-用法：python3 scripts/pack-app.py "dist/訂閱管理.app" out.zip
+用法：python3 scripts/pack-app.py "dist/YoutubeBilibiliSubscription.app" out.zip
 """
 import os
 import shutil

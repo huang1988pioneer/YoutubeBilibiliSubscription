@@ -1,13 +1,12 @@
 #!/bin/bash
 # 將本專案打包成 macOS 單一執行檔 .app
 #   用法：./scripts/build-macos-app.sh [osx-arm64|osx-x64] [輸出.zip]
-#   產出：dist/訂閱管理.app（若給第二個參數，另外壓成 zip）
+#   產出：dist/YoutubeBilibiliSubscription.app（若給第二個參數，另外壓成 zip）
 set -euo pipefail
 
 RID="${1:-osx-arm64}"
 ZIP_OUT="${2:-}"
-APP_NAME="訂閱管理"
-EXEC_NAME="YoutubeBilibiliSubscription"
+APP_NAME="YoutubeBilibiliSubscription"
 BUNDLE_ID="com.feng33.youtubesubscription"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -50,8 +49,8 @@ echo "==> 3/4 組裝 .app bundle"
 APP="dist/$APP_NAME.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$STAGE/publish/$EXEC_NAME" "$APP/Contents/MacOS/$EXEC_NAME"
-chmod +x "$APP/Contents/MacOS/$EXEC_NAME"
+cp "$STAGE/publish/$APP_NAME" "$APP/Contents/MacOS/$APP_NAME"
+chmod +x "$APP/Contents/MacOS/$APP_NAME"
 cp "$STAGE/app.icns" "$APP/Contents/Resources/app.icns"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 
@@ -62,7 +61,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <dict>
     <key>CFBundleName</key><string>$APP_NAME</string>
     <key>CFBundleDisplayName</key><string>$APP_NAME</string>
-    <key>CFBundleExecutable</key><string>$EXEC_NAME</string>
+    <key>CFBundleExecutable</key><string>$APP_NAME</string>
     <key>CFBundleIdentifier</key><string>$BUNDLE_ID</string>
     <key>CFBundleIconFile</key><string>app.icns</string>
     <key>CFBundlePackageType</key><string>APPL</string>
